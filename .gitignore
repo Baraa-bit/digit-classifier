@@ -1,3 +1,13 @@
-\data
-__pycache__
-.venv
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Datasets are big and can be re-downloaded
+data/
+
+# OS / editor files
+.DS_Store
+.vscode/
+.idea/
