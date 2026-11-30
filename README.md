@@ -18,3 +18,4 @@ Work in progress (Day 1: data pipeline done)
 
 ## Results
 ![Average digits](results/average_digits.png)
+ - The classifier clearly captured all ten digits, with simpler shapes (0, 1, 7) appearing sharpest and complex digits (2, 5, 8) showing slight blur from handwriting variation. 
