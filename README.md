@@ -15,3 +15,6 @@ Work in progress (Day 1: data pipeline done)
     python -m venv .venv
     source .venv/bin/activate   # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
+
+## Results
+![Average digits](results/average_digits.png)
