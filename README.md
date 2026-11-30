@@ -1,2 +1,17 @@
 # digit-classifier
 A deep learning project that compares MLP and CNN architectures for handwritten digit classification using the MNIST dataset. Includes model training, performance evaluation, confusion matrix analysis, and an interactive web application for real-time digit prediction.
+
+## Status
+Work in progress (Day 1: data pipeline done)
+
+## Planned
+- [x] Project setup and data loading
+- [ ] MLP baseline
+- [ ] CNN model and comparison
+- [ ] Evaluation and error analysis
+- [ ] Web demo (draw a digit)
+
+## Setup
+    python -m venv .venv
+    source .venv/bin/activate   # Windows: .venv\Scripts\activate
+    pip install -r requirements.txt
