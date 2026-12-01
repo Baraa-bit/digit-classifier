@@ -6,7 +6,7 @@ Work in progress (Day 1: data pipeline done)
 
 ## Planned
 - [x] Project setup and data loading
-- [ ] MLP baseline
+- [x] MLP baseline
 - [ ] CNN model and comparison
 - [ ] Evaluation and error analysis
 - [ ] Web demo (draw a digit)
@@ -19,3 +19,14 @@ Work in progress (Day 1: data pipeline done)
 ## Results
 ![Average digits](results/average_digits.png)
  - The classifier clearly captured all ten digits, with simpler shapes (0, 1, 7) appearing sharpest and complex digits (2, 5, 8) showing slight blur from handwriting variation. 
+
+ ## Results so far
+
+| Model | Validation accuracy |
+|-------|---------------------|
+| MLP   | 97.x%               |
+
+![MLP training curves](results/mlp_curves.png)
+
+## Train
+    python -m src.train --model mlp --epochs 10
