@@ -7,7 +7,7 @@ Work in progress (Day 1: data pipeline done)
 ## Planned
 - [x] Project setup and data loading
 - [x] MLP baseline
-- [ ] CNN model and comparison
+- [x] CNN model and comparison
 - [ ] Evaluation and error analysis
 - [ ] Web demo (draw a digit)
 
@@ -20,13 +20,22 @@ Work in progress (Day 1: data pipeline done)
 ![Average digits](results/average_digits.png)
  - The classifier clearly captured all ten digits, with simpler shapes (0, 1, 7) appearing sharpest and complex digits (2, 5, 8) showing slight blur from handwriting variation. 
 
- ## Results so far
+ ### Results so far
 
-| Model | Validation accuracy |
-|-------|---------------------|
-| MLP   | 97.x%               |
+  | Model | Parameters | Best val accuracy | Test accuracy |
+  |-------|------------|-------------------|---------------|
+  | MLP   | 235,146    | 97.75%            | 97.80%        |
+  | CNN   | 421,642    | 99.09%            | 99.06%        | 
 
-![MLP training curves](results/mlp_curves.png)
+![MLP vs CNN](results/comparison.png)
 
-## Train
-    python -m src.train --model mlp --epochs 10
+### Confusion matrix (CNN)
+![CNN confusion matrix](results/cnn_confusion_matrix.png)
+
+### Most confident mistakes (CNN)
+![CNN errors](results/cnn_errors.png)
+
+## Usage
+    python -m src.train --model cnn --epochs 10
+    python -m src.evaluate --model cnn
+    python -m src.compare
