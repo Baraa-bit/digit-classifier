@@ -5,8 +5,9 @@ from pathlib import Path
 
 import torch
 
+import numpy as np
 from sklearn.metrics import classification_report
-from src.data import get_dataloaders
+from src.data import MNIST_MEAN, MNIST_STD, get_dataloaders
 from src.models import MODELS
 from src.train import get_device
 
@@ -58,6 +59,34 @@ def plot_confusion_matrix(labels, preds, name):
     plt.close()
     return cm
 
+def plot_misclassified(images, labels, preds, conf, name, n=15):
+    """Show the mistakes the model was MOST confident about."""
+    wrong = np.where(preds != labels)[0]
+    if len(wrong) == 0:
+        print("No mistakes to plot.")
+        return
+    wrong = wrong[np.argsort(-conf[wrong])][:n]   # wrong ones sorted by confidence, highest first
+
+    fig, axes = plt.subplots(3, 5, figsize=(10, 6.5))
+    for ax in axes.flat:
+        ax.axis("off")
+    for ax, i in zip(axes.flat, wrong):
+        image = images[i, 0] * MNIST_STD + MNIST_MEAN   # undo normalization so it looks normal
+        ax.imshow(image, cmap="gray")
+        ax.set_title(f"True {labels[i]} / Pred {preds[i]}\n({conf[i]:.0%} sure)", fontsize=9)
+    plt.suptitle(f"{name.upper()} - Most confident mistakes")
+    plt.tight_layout()
+    plt.savefig(RESULTS_DIR / f"{name}_errors.png", dpi=150)
+    plt.close()
+
+
+def top_confusions(cm, k=5):
+    """Find the digit pairs the model mixes up most often."""
+    cm = cm.copy()
+    np.fill_diagonal(cm, 0)                     # ignore correct predictions
+    flat = np.argsort(cm, axis=None)[::-1][:k]  # biggest off-diagonal counts
+    return [(int(i // 10), int(i % 10), int(cm.flat[i])) for i in flat]
+
 def evaluate(name):
     RESULTS_DIR.mkdir(exist_ok=True)
     device = get_device()
@@ -75,6 +104,12 @@ def evaluate(name):
     print(classification_report(labels, preds, digits=4))
     
     cm = plot_confusion_matrix(labels, preds, name)
+
+    plot_misclassified(images, labels, preds, conf, name)
+
+    print("Most confused pairs (true -> predicted: count):")
+    for true, pred, count in top_confusions(cm):
+        print(f"  {true} -> {pred}: {count}")
 
 
 if __name__ == "__main__":
