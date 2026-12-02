@@ -10,15 +10,12 @@ import torch
 import torch.nn as nn
 
 from src.data import get_dataloaders
-from src.models import MLP
+from src.models import MODELS
 
 # Folders are resolved from the project root, so the script works from anywhere
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "models"
 RESULTS_DIR = ROOT / "results"
-
-# Day 3 will add the CNN here
-MODELS = {"mlp": MLP}
 
 
 def get_device():
