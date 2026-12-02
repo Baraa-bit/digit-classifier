@@ -60,12 +60,15 @@ class CNN(nn.Module):
     def forward(self, x):
         return self.classifier(self.features(x))
 
+# Lets other files pick a model by name: MODELS["cnn"]()
+MODELS = {"mlp": MLP, "cnn": CNN}
+
 # Quick check: python -m src.models
 if __name__ == "__main__":
     import torch
-
-    model = MLP()
+    
     dummy_batch = torch.randn(64, 1, 28, 28)   # fake batch of 64 images
-    print(model)
-    print("Output shape:", model(dummy_batch).shape)   # expected: [64, 10]
-    print("Parameters:", sum(p.numel() for p in model.parameters()))
+    for name, model_class in MODELS.items():
+        model = model_class()
+        print(f"{name.upper()} output shape: {model(dummy_batch).shape}")   # expected: [64, 10]
+        print(f"{name.upper()} parameters: {sum(p.numel() for p in model.parameters()):,}")
