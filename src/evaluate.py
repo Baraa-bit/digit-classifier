@@ -10,6 +10,9 @@ from src.data import get_dataloaders
 from src.models import MODELS
 from src.train import get_device
 
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
+
 ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = ROOT / "models"
 RESULTS_DIR = ROOT / "results"
@@ -44,6 +47,16 @@ def get_predictions(model, loader, device):
         torch.cat(all_images),
     )
 
+def plot_confusion_matrix(labels, preds, name):
+    """Rows = true digit, columns = predicted digit. Off-diagonal cells are mistakes."""
+    cm = confusion_matrix(labels, preds)
+    fig, ax = plt.subplots(figsize=(7, 6))
+    ConfusionMatrixDisplay(cm, display_labels=range(10)).plot(ax=ax, cmap="Blues", colorbar=False)
+    ax.set_title(f"{name.upper()} - Confusion matrix (test set)")
+    plt.tight_layout()
+    plt.savefig(RESULTS_DIR / f"{name}_confusion_matrix.png", dpi=150)
+    plt.close()
+    return cm
 
 def evaluate(name):
     RESULTS_DIR.mkdir(exist_ok=True)
@@ -60,6 +73,8 @@ def evaluate(name):
 
     # Precision / recall / F1 for each digit
     print(classification_report(labels, preds, digits=4))
+    
+    cm = plot_confusion_matrix(labels, preds, name)
 
 
 if __name__ == "__main__":
