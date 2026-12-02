@@ -5,6 +5,7 @@ from pathlib import Path
 
 import torch
 
+from sklearn.metrics import classification_report
 from src.data import get_dataloaders
 from src.models import MODELS
 from src.train import get_device
@@ -56,6 +57,9 @@ def evaluate(name):
     accuracy = float((preds == labels).mean())
     print(f"\n=== {name.upper()} ===")
     print(f"Test accuracy: {accuracy:.4f} ({(preds != labels).sum()} mistakes out of {len(labels)})")
+
+    # Precision / recall / F1 for each digit
+    print(classification_report(labels, preds, digits=4))
 
 
 if __name__ == "__main__":
