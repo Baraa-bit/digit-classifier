@@ -28,6 +28,37 @@ class MLP(nn.Module):
         # function we use (CrossEntropyLoss) applies softmax internally.
         return self.net(x)
 
+class CNN(nn.Module):
+    """
+    Small convolutional network.
+    Image (1x28x28) -> conv+pool -> conv+pool -> flatten -> dense -> 10 scores
+    Convolutions look at small patches, so the network learns shapes (edges, curves)
+    wherever they appear in the image.
+    """
+
+    def __init__(self, dropout=0.3):
+        super().__init__()
+        self.features = nn.Sequential(
+            # 32 filters (3x3) scan for simple patterns like edges
+            nn.Conv2d(1, 32, kernel_size=3, padding=1),   # 1x28x28 -> 32x28x28
+            nn.ReLU(),
+            nn.MaxPool2d(2),                              # keep strongest signal per 2x2 block -> 32x14x14
+
+            # 64 filters combine simple patterns into bigger ones (loops, strokes)
+            nn.Conv2d(32, 64, kernel_size=3, padding=1),  # -> 64x14x14
+            nn.ReLU(),
+            nn.MaxPool2d(2),                              # -> 64x7x7
+        )
+        self.classifier = nn.Sequential(
+            nn.Flatten(),                  # 64*7*7 = 3136 numbers
+            nn.Dropout(dropout),           # reduce overfitting
+            nn.Linear(64 * 7 * 7, 128),    # dense layer maps patterns to digits
+            nn.ReLU(),
+            nn.Linear(128, 10),            # 10 scores, one per digit
+        )
+
+    def forward(self, x):
+        return self.classifier(self.features(x))
 
 # Quick check: python -m src.models
 if __name__ == "__main__":
