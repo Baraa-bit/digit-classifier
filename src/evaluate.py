@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 import torch
+import json
 
 import numpy as np
 from sklearn.metrics import classification_report
@@ -110,6 +111,16 @@ def evaluate(name):
     print("Most confused pairs (true -> predicted: count):")
     for true, pred, count in top_confusions(cm):
         print(f"  {true} -> {pred}: {count}")
+
+        # Save the numbers so compare.py (and your README) can use them
+    report = classification_report(labels, preds, output_dict=True)
+    metrics = {
+        "test_accuracy": accuracy,
+        "parameters": sum(p.numel() for p in model.parameters()),
+        "per_class_f1": {str(d): report[str(d)]["f1-score"] for d in range(10)},
+    }
+    with open(RESULTS_DIR / f"{name}_metrics.json", "w") as f:
+        json.dump(metrics, f, indent=2)
 
 
 if __name__ == "__main__":
