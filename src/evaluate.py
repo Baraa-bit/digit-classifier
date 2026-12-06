@@ -22,9 +22,10 @@ RESULTS_DIR = ROOT / "results"
 
 def load_model(name, device):
     """Build the model and load the saved weights."""
-    model = MODELS[name]()
+    base = name.replace("_aug", "")   # "cnn_aug" uses the same architecture as "cnn"
+    model = MODELS[base]()
     model.load_state_dict(torch.load(MODELS_DIR / f"{name}.pt", map_location=device))
-    return model.to(device).eval()   # eval mode turns dropout off
+    return model.to(device).eval()
 
 
 @torch.no_grad()   # no learning here, so no gradients needed
@@ -125,6 +126,6 @@ def evaluate(name):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate a trained digit classifier")
-    parser.add_argument("--model", default="mlp", choices=MODELS.keys())
+    parser.add_argument("--model", default="mlp", choices=["mlp", "cnn", "cnn_aug"])
     args = parser.parse_args()
     evaluate(args.model)
