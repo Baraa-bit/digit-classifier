@@ -25,3 +25,11 @@
   ![alt text](cnn_errors.png)
 
   ![alt text](mlp_errors.png)
+
+# Day 4 notes
+
+- cnn_aug got 12/12 (100%) on your handwriting samples (0.png through 9.png, including 1_A.png and 2_A.png), with 99–100% confidence on every single one. That is a big jump over the raw template notes and earlier confusions like 7s being read as 1s.
+- On my own handwriting: 12/12 correct. Mainly because I drew the numbers in Microsoft Painting app.
+- Mistakes were mostly: (e.g. my 7s predicted as 1, thin strokes). Because MNIST was written by US students and employees with specific styles, and
+  my handwriting differs from it (domain shift).
+- Fixes I tried: preprocessing (center, scale, thicken strokes) and augmentation.
