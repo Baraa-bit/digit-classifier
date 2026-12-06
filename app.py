@@ -37,16 +37,33 @@ def classify(image):
     return confidences, small_image.resize((140, 140), Image.NEAREST)
 
 
+OUTPUTS = [
+    gr.Label(num_top_classes=3, label="Prediction"),
+    gr.Image(label="What the model sees (28x28)"),
+]
+
 draw_tab = gr.Interface(
     fn=classify,
     inputs=gr.Sketchpad(label="Draw one digit (use a thick brush)", type="numpy"),
+    outputs=OUTPUTS,
+    live=True,   # predict while you draw
+)
+
+upload_tab = gr.Interface(
+    fn=classify,
+    inputs=gr.Image(label="Upload a photo or image of one digit", type="numpy"),
     outputs=[
         gr.Label(num_top_classes=3, label="Prediction"),
         gr.Image(label="What the model sees (28x28)"),
     ],
-    live=True,   # predict while you draw
+)
+
+demo = gr.TabbedInterface(
+    [draw_tab, upload_tab],
+    ["Draw", "Upload"],
+    title="Handwritten Digit Classifier",
 )
 
 if __name__ == "__main__":
     print(f"Using model: {MODEL_NAME}")
-    draw_tab.launch()
+    demo.launch()
