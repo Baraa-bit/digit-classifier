@@ -65,3 +65,37 @@ def preprocess(array):
     x = (x - MNIST_MEAN) / MNIST_STD
     tensor = torch.from_numpy(x).unsqueeze(0).unsqueeze(0)   # shape [1, 1, 28, 28]
     return tensor, canvas
+
+def default_model_name():
+    """Use the augmented model if it exists, otherwise the plain CNN."""
+    return "cnn_aug" if (ROOT / "models" / "cnn_aug.pt").exists() else "cnn"
+
+
+@torch.no_grad()
+def predict_probs(model, x, device):
+    """Return 10 probabilities, one per digit."""
+    return torch.softmax(model(x.to(device)), dim=1)[0].cpu().numpy()
+
+
+# Usage: python -m src.predict path/to/image.png
+if __name__ == "__main__":
+    import argparse
+
+    from src.train import get_device
+
+    parser = argparse.ArgumentParser(description="Predict the digit in an image file")
+    parser.add_argument("image", help="path to a PNG/JPG with one handwritten digit")
+    parser.add_argument("--model", default=default_model_name(), choices=["mlp", "cnn", "cnn_aug"])
+    args = parser.parse_args()
+
+    device = get_device()
+    model = load_model(args.model, device)
+
+    result = preprocess(Image.open(args.image).convert("RGBA"))
+    if result is None:
+        print("No digit found in the image.")
+    else:
+        probs = predict_probs(model, result[0], device)
+        print(f"Model: {args.model}")
+        for digit in np.argsort(-probs)[:3]:   # top 3 guesses
+            print(f"  {digit}: {probs[digit]:.1%}")
