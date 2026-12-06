@@ -3,6 +3,7 @@
 import torch
 from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
+from torch.utils.data import DataLoader, Subset
 
 # Average and spread of MNIST pixel values (pre-computed).
 # Normalizing with these helps the network train faster and more stably.
@@ -10,36 +11,37 @@ MNIST_MEAN = 0.1307
 MNIST_STD = 0.3081
 
 
-def get_transforms():
-    """Convert images to tensors and normalize the pixel values."""
-    return transforms.Compose([
-        transforms.ToTensor(),                              # image -> tensor, values 0 to 1
-        transforms.Normalize((MNIST_MEAN,), (MNIST_STD,)),  # center the values around 0
-    ])
+def get_transforms(augment=False):
+    """Convert images to tensors and normalize. Optionally add random distortions."""
+    steps = []
+    if augment:
+        # Small random rotation, shift and zoom (applied on the fly, every epoch)
+        steps.append(transforms.RandomAffine(degrees=10, translate=(0.1, 0.1), scale=(0.9, 1.1)))
+    steps += [
+        transforms.ToTensor(),
+        transforms.Normalize((MNIST_MEAN,), (MNIST_STD,)),
+    ]
+    return transforms.Compose(steps)
 
 
-def get_dataloaders(data_dir="data", batch_size=64, val_size=10000, seed=42):
+def get_dataloaders(data_dir="data", batch_size=64, val_size=10000, seed=42, augment=False):
     """
-    Download MNIST and return train, validation and test DataLoaders.
-
-    - train: used to learn the model weights (50,000 images)
-    - val:   used to tune settings and spot overfitting (10,000 images)
-    - test:  used only once at the end for the final score (10,000 images)
+    Return train, validation and test DataLoaders.
+    If augment=True, only the training images are distorted.
     """
-    transform = get_transforms()
+    # Two copies of the training data: one with augmentation (for training),
+    # one without (for validation). Both are split with the same indices.
+    train_full = datasets.MNIST(data_dir, train=True, download=True, transform=get_transforms(augment))
+    val_full = datasets.MNIST(data_dir, train=True, download=True, transform=get_transforms(False))
+    test_set = datasets.MNIST(data_dir, train=False, download=True, transform=get_transforms(False))
 
-    # Download the data (skipped automatically if it already exists)
-    full_train = datasets.MNIST(data_dir, train=True, download=True, transform=transform)
-    test_set = datasets.MNIST(data_dir, train=False, download=True, transform=transform)
-
-    # Split the 60,000 training images into train and validation.
-    # The fixed seed makes the split identical every time you run it.
-    train_size = len(full_train) - val_size
+    # Fixed seed -> the same split every time
     generator = torch.Generator().manual_seed(seed)
-    train_set, val_set = random_split(full_train, [train_size, val_size], generator=generator)
+    indices = torch.randperm(len(train_full), generator=generator).tolist()
+    train_size = len(train_full) - val_size
+    train_set = Subset(train_full, indices[:train_size])
+    val_set = Subset(val_full, indices[train_size:])
 
-    # DataLoaders feed the data to the model in small batches.
-    # Shuffle only the training data.
     train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_set, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(test_set, batch_size=batch_size, shuffle=False)
