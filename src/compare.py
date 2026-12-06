@@ -7,8 +7,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = ROOT / "results"
-NAMES = ["mlp", "cnn"]
-
+NAMES = ["mlp", "cnn", "cnn_aug"]
 
 def load_json(path):
     with open(path) as f:
