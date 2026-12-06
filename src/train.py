@@ -83,15 +83,19 @@ def plot_history(history, name):
     plt.close()
 
 
-def train(model_name="mlp", epochs=10, lr=1e-3, batch_size=64):
+def train(model_name="mlp", epochs=10, lr=1e-3, batch_size=64, augment=False):
+    # Augmented runs get their own name so they don't overwrite the normal model
+    run_name = f"{model_name}_aug" if augment else model_name
+
     MODELS_DIR.mkdir(exist_ok=True)
     RESULTS_DIR.mkdir(exist_ok=True)
 
     device = get_device()
     print(f"Using device: {device}")
 
-    train_loader, val_loader, _ = get_dataloaders(data_dir=ROOT / "data", batch_size=batch_size)
-
+    train_loader, val_loader, _ = get_dataloaders(
+        data_dir=ROOT / "data", batch_size=batch_size, augment=augment
+    )
     model = MODELS[model_name]().to(device)
     criterion = nn.CrossEntropyLoss()                        # standard loss for classification
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)  # Adam: a reliable default optimizer
@@ -118,21 +122,21 @@ def train(model_name="mlp", epochs=10, lr=1e-3, batch_size=64):
         # Keep only the weights that did best on validation data
         if val_acc > best_val_acc:
             best_val_acc = val_acc
-            torch.save(model.state_dict(), MODELS_DIR / f"{model_name}.pt")
+            torch.save(model.state_dict(), MODELS_DIR / f"{run_name}.pt")
 
     print(f"\nDone in {time.time() - start:.0f}s. Best validation accuracy: {best_val_acc:.4f}")
 
     # Save the numbers (useful for comparing models on Day 3) and the plot
-    with open(RESULTS_DIR / f"{model_name}_history.json", "w") as f:
+    with open(RESULTS_DIR / f"{run_name}_history.json", "w") as f:
         json.dump(history, f, indent=2)
-    plot_history(history, model_name)
-
+    plot_history(history, run_name)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train a digit classifier")
     parser.add_argument("--model", default="mlp", choices=MODELS.keys())
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--augment", action="store_true", help="use data augmentation")
     args = parser.parse_args()
 
-    train(args.model, args.epochs, args.lr)
+    train(args.model, args.epochs, args.lr, augment=args.augment)
