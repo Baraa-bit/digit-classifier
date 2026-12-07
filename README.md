@@ -5,14 +5,7 @@ digit classification on MNIST. It includes training, evaluation, confusion matri
 analysis, data augmentation, and an interactive web app for real-time prediction.
 
 ## Status
-Day 4: demo and augmentation done
-
-## Progress
-- [x] Project setup and data loading
-- [x] MLP baseline
-- [x] CNN model and comparison
-- [x] Evaluation and error analysis
-- [x] Web demo (draw a digit)
+Demo and Augmentation Done!
 
 ## Setup
     python -m venv .venv
