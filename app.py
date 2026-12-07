@@ -1,7 +1,6 @@
 """Web demo: draw or upload a digit and see the model's prediction."""
 
 import gradio as gr
-import numpy as np
 from PIL import Image
 
 from src.predict import default_model_name, predict_probs, preprocess
