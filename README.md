@@ -85,3 +85,38 @@ because drawings differ from MNIST, a form of domain shift.
     python -m src.compare
     python -m src.robustness
     python -m src.check_samples
+
+    ## Project structure
+```
+digit-classifier/
+├── app.py                 # Gradio demo (draw / upload)
+├── requirements.txt
+├── src/
+│   ├── data.py            # loading, normalization, augmentation
+│   ├── models.py          # MLP and CNN
+│   ├── train.py           # training loop
+│   ├── evaluate.py        # test metrics, confusion matrix, error analysis
+│   ├── compare.py         # model comparison table and plot
+│   ├── robustness.py      # test on distorted images
+│   ├── predict.py         # preprocessing and prediction for your own images
+│   └── check_samples.py   # test on own handwriting
+├── notebooks/             # data exploration
+├── models/                # trained weights
+├── results/               # plots and metrics
+├── samples/               # my own handwritten digits
+└── tests/
+```
+
+## What I learned
+- A CNN beats an MLP on images because convolutions detect local shapes
+  wherever they appear, while the MLP flattens the image and loses structure.
+- Accuracy on a clean test set hides weaknesses: the distorted test and my own
+  handwriting showed how models behave on data that differs from training data.
+- Preprocessing matters as much as the model when the input comes from real users.
+- Looking at the model's confident mistakes showed many are genuinely ambiguous.
+
+## Future work
+- Train on EMNIST to recognize letters
+- Try a deeper CNN or batch normalization and compare
+- Average results over several training seeds to measure run-to-run variation
+- Recognize multi-digit numbers
